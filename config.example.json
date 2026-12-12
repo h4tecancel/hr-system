@@ -1,0 +1,12 @@
+{
+  "database_url": "postgres://hr:local-hr-db@127.0.0.1:55432/hr?sslmode=disable",
+  "secure_cookies": false,
+  "author": {
+    "name": "Укажите ФИО",
+    "group": "Укажите группу и учебное заведение",
+    "contact": "Укажите контакт",
+    "experience": "Укажите опыт работы с Go, PostgreSQL и веб-технологиями.",
+    "started": "Укажите дату начала",
+    "finished": "Укажите дату завершения"
+  }
+}

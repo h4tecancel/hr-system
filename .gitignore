@@ -1,0 +1,6 @@
+config.json
+*.exe
+*.log
+.env
+/docs/Пояснительная записка*.docx
+~$*.docx

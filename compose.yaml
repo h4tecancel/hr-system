@@ -1,0 +1,61 @@
+name: coursework-hr-system
+services:
+  db:
+    image: postgres:17.12
+    environment:
+      POSTGRES_DB: hr
+      POSTGRES_USER: hr
+      POSTGRES_PASSWORD: local-hr-db
+    ports:
+      - "127.0.0.1:${HR_DB_PORT:-55432}:5432"
+    volumes:
+      - hr-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hr", "-d", "hr"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      target: backend
+    environment:
+      HR_API_ADDR: "0.0.0.0:8081"
+      HR_DATABASE_URL: "postgres://hr:local-hr-db@db:5432/hr?sslmode=disable"
+      HR_CONFIG: "/app/config.json"
+      HR_SECURE_COOKIES: "${HR_SECURE_COOKIES:-}"
+      HR_SEED_DEMO: "${HR_SEED_DEMO:-true}"
+      HR_ADMIN_LOGIN: "${HR_ADMIN_LOGIN:-demo.admin}"
+      HR_ADMIN_PASSWORD: "${HR_ADMIN_PASSWORD:-DemoAdmin19!}"
+      HR_DEMO_LOGIN: "${HR_DEMO_LOGIN:-demo.hr}"
+      HR_DEMO_PASSWORD: "${HR_DEMO_PASSWORD:-DemoHr19!}"
+      TZ: Europe/Moscow
+    volumes:
+      - type: bind
+        source: ./config.json
+        target: /app/config.json
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8081/healthz"]
+      interval: 2s
+      timeout: 4s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${HR_HTTP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/static/app.js"]
+      interval: 2s
+      timeout: 4s
+      retries: 20
+
+volumes:
+  hr-data:
