@@ -13,8 +13,18 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+type connectionPool interface {
+	Begin(context.Context) (pgx.Tx, error)
+	BeginTx(context.Context, pgx.TxOptions) (pgx.Tx, error)
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+	QueryRow(context.Context, string, ...any) pgx.Row
+	Ping(context.Context) error
+	Close()
+}
+
 type Store struct {
-	pool *pgxpool.Pool
+	pool connectionPool
 }
 
 func Open(ctx context.Context, databaseURL string) (*Store, error) {

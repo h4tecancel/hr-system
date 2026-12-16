@@ -1,4 +1,5 @@
 config.json
+/coverage.out
 *.exe
 *.log
 .env
